@@ -16,7 +16,7 @@
   along with this program.  If not, see <https://www.gnu.org/licenses/>.
 }
 
-program Tetris;
+program Empilha;
 
 uses Crt;
 
@@ -30,6 +30,8 @@ Type
 var
     GameOver: Boolean; // Variável para controlar o estado do jogo
     Board: Tboard; // Representação do tabuleiro do jogo
+    BlockLine: Integer;
+    BlockColumn: Integer;
 
 
 procedure RenderScreen();
@@ -40,38 +42,56 @@ begin
     // Renderiza o tabuleiro do jogo
     GotoXY(1,1);
     for i := 1 to BoardHeight do begin 
-        Writeln('|');
-        Write;
-        for j := 1 to BoardWidth do
-            if board[i,j] = 0 then
-                Write('. ')
-            else
-                Write('[]');
         Write('|');
+        for j := 1 to BoardWidth do
+            if (i = BlockLine) and (j = BlockColumn) then
+                Write('##')
+            else if Board[i, j] <> 0 then
+                Write('[]') 
+            else
+                Write('  ');
+        Writeln('|');
     end;
+    Write('+');
     for i := 1 to BoardWidth do
         Write('--');
-    Writeln;
+    Writeln('+');
 end;
 
 procedure HandleInput();
+var 
+    key: Char;
 begin 
-
+    if KeyPressed then begin
+    
+        key := ReadKey;
+        case key of
+            'a': ; // Mover peça para a esquerda
+            'd': ; // Mover peça para a direita
+            's': ; // Acelerar a queda da peça
+            'w': ; // Rotacionar a peça
+            'q': GameOver := True; // Sair do jogo
+        end;
+    end;
 end;
 
 procedure InitializeGame();
 var
     i, j: Integer;
+    middle: Integer;
 
 begin
-
   ClrScr; 
   // Inicializa variáveis do jogo, como a posição das peças, pontuação, etc.
   GameOver := False;
+  middle := BoardWidth div 2;
+
+  BlockLine := 1;
+  BlockColumn := middle;
 
   for i := 1 to BoardHeight do
     for j := 1 to BoardWidth do 
-      Board[i, j] := 0; // Inicializa o tabuleiro com zeros (vazio)
+      Board[i, j] := 0; 
 
 
   Board [20, 1] := 1;
@@ -80,9 +100,11 @@ begin
 end;
 
 procedure UpdateGame();
-begin
 
+begin
+    BlockLine := BlockLine + 1;
 end;
+
 procedure ShowGameOverMessage();
 begin
 
@@ -98,17 +120,16 @@ begin
   // Loop principal do jogo
   while not GameOver do
   begin
-
     // Lê a entrada do jogador (teclado, mouse) 
     HandleInput();
-
+    
     // Atualiza o estado do jogo (movimento das peças, colisões, etc.)
     UpdateGame();
 
     // Renderiza a tela do jogo
     RenderScreen();
 
-    Delay(100); // Aguarda um curto período de tempo antes da próxima iteração do loop
+    Delay(300); // Aguarda um curto período de tempo antes da próxima iteração do loop
   end;
 
   // Mostrar a mensagem de fim de jogo. 
