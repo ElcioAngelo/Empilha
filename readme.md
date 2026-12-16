@@ -15,7 +15,7 @@ Um jogo inspirado em blocos caindo. <br>
 ---
 Ambos Windows e Linux:
 ```bash
-fpc game.pass -o "empilha.exe"    
+fpc game.pas -oempilha    
 ```
 
 Após isso vai ser gerado um executável que você poderá executar utilizando o comando: 
