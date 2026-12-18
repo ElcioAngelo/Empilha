@@ -32,6 +32,27 @@ var
     Board: Tboard; // Representação do tabuleiro do jogo
     BlockLine: Integer;
     BlockColumn: Integer;
+    ScreenX: Integer;
+    ScreenY: Integer;
+    FallTimer: Integer; // Váriavel que controla o tempo de queda das peças. 
+    FallSpeed: Integer; // Váriavel que controla a velocidade de queda das peças. 
+
+
+function CanMoveTo(Line, Column: Integer): Boolean;
+begin
+    CanMoveTo := (Line >= 1) and (Line <= BoardHeight) and (Column >= 1) and (Column <= BoardWidth) and (Board[Line, Column] = 0);
+end;
+
+procedure BlockLanded();
+begin
+    Board[BlockLine, BlockColumn] := 1;
+
+    BlockLine := 1;
+    BlockColumn := BoardWidth div 2;
+
+    if (Board[BlockLine, BlockColumn] <> 0) then
+        GameOver := True;
+end;
 
 
 procedure RenderScreen();
@@ -40,8 +61,8 @@ var
 
 begin
     // Renderiza o tabuleiro do jogo
-    GotoXY(1,1);
     for i := 1 to BoardHeight do begin 
+        GotoXY(ScreenX, ScreenY + i - 1);
         Write('|');
         for j := 1 to BoardWidth do
             if (i = BlockLine) and (j = BlockColumn) then
@@ -52,6 +73,7 @@ begin
                 Write('  ');
         Writeln('|');
     end;
+    GotoXY(ScreenX, ScreenY + BoardHeight);
     Write('+');
     for i := 1 to BoardWidth do
         Write('--');
@@ -66,9 +88,12 @@ begin
     
         key := ReadKey;
         case key of
-            'a': ; // Mover peça para a esquerda
-            'd': ; // Mover peça para a direita
-            's': ; // Acelerar a queda da peça
+            'a': if CanMoveTo(BlockLine, BlockColumn - 1) then
+                    BlockColumn := BlockColumn - 1; // Mover peça para a esquerda
+            'd': if CanMoveTo(BlockLine, BlockColumn + 1) then
+                    BlockColumn := BlockColumn + 1; // Mover peça para a direita
+            's': if CanMoveTo(BlockLine + 1, BlockColumn) then
+                    BlockLine := BlockLine + 1; // Acelerar a queda da peça
             'w': ; // Rotacionar a peça
             'q': GameOver := True; // Sair do jogo
         end;
@@ -79,13 +104,20 @@ procedure InitializeGame();
 var
     i, j: Integer;
     middle: Integer;
-
 begin
   ClrScr; 
+  CursorOff; // Desativa o cursor para uma melhor experiência visual
+
+  ScreenX := (WindMaxX - BoardWidth * 2) div 2;
+  ScreenY := (WindMaxY - BoardHeight) div 2;
+
+
+
   // Inicializa variáveis do jogo, como a posição das peças, pontuação, etc.
   GameOver := False;
   middle := BoardWidth div 2;
-
+  FallSpeed := 10;
+  FallTimer := 0;
   BlockLine := 1;
   BlockColumn := middle;
 
@@ -102,7 +134,20 @@ end;
 procedure UpdateGame();
 
 begin
-    BlockLine := BlockLine + 1;
+    if FallTimer >= FallSpeed then begin
+        if CanMoveTo(BlockLine + 1, BlockColumn) then
+            BlockLine := BlockLine + 1
+        else
+            BlockLanded();
+            FallTimer := 0;
+    end;
+    FallTimer := FallTimer + 1; 
+
+
+    if isLineFull(BlockLine) then begin
+        for var i := BlockLine downto 2 do
+            for var j := 1 to BoardWidth do
+                Board[i, j] := Board[i - 1, j];
 end;
 
 procedure ShowGameOverMessage();
@@ -110,13 +155,24 @@ begin
 
 end;
 
+
+function isLineFull(Line: Integer): Boolean;
+var
+    Column: Integer;
+begin
+    isLineFull := True;
+    for Column := 1 to BoardWidth do
+        if Board[Line, Column] = 0 then
+        begin    
+            isLineFull := False;
+            Break; // Interrompe o loop ao encontrar uma célula vazia.
+        end;
+end;
+
+
 begin
   // Initialize game variables and settings
   InitializeGame();
-
-
-
-
   // Loop principal do jogo
   while not GameOver do
   begin
@@ -129,9 +185,11 @@ begin
     // Renderiza a tela do jogo
     RenderScreen();
 
-    Delay(300); // Aguarda um curto período de tempo antes da próxima iteração do loop
+    Delay(20); // Aguarda um curto período de tempo antes da próxima iteração do loop
   end;
 
   // Mostrar a mensagem de fim de jogo. 
   ShowGameOverMessage();
+
+  CursorOn; // Reativa o cursor antes de sair do programa.
 end.
